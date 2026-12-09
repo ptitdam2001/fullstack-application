@@ -86,6 +86,20 @@ Utilisé pour : Sidebar, Calendar. État global via React Context.
 import { Dialog as AriaDialog, Modal, ModalOverlay } from 'react-aria-components'
 ```
 
+## Libellés pour lecteurs d'écran
+
+Le design system n'écrit aucun texte en dur pour l'utilisateur. Un texte réservé aux lecteurs d'écran (`<span className="sr-only">`) d'un composant sans libellé visible vient de `DesignSystemLabelsProvider` :
+
+```tsx
+const labels = useDesignSystemLabels()
+// ...
+<span className="sr-only">{closeLabel ?? labels.close}</span>
+```
+
+- Une prop (`closeLabel`, `toggleLabel`, `label`) surcharge le libellé pour une instance ; sans prop, le contexte ; sans provider, la valeur anglaise de `DEFAULT_DESIGN_SYSTEM_LABELS`.
+- Nouveau libellé : ajouter la clé au type `DesignSystemLabels`, à `DEFAULT_DESIGN_SYSTEM_LABELS` et au `useMemo` de `DesignSystemLabelsProvider` (`src/providers/DesignSystemLabelsProvider/`), puis la traduire dans `frontend/web-application/src/I18n/providers/TranslatedDesignSystemLabels.tsx` et dans `en.json` / `fr.json`.
+- Jamais de `aria-hidden` sur un ancêtre du texte `sr-only` : il retire tout le sous-arbre de l'arbre d'accessibilité. Le poser sur l'icône seule.
+
 ## Storybook
 
 ```tsx
