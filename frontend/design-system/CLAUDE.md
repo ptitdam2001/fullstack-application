@@ -137,31 +137,66 @@ export const AvecInteraction: Story = {
 
 ## Tests unitaires
 
-Co-localisés avec le composant (`NomComposant.test.tsx` dans le même dossier).
-Setup global dans `tests/setup.ts` (déjà configuré).
+Co-localisés avec le composant, à travers un Page Object (`specifications/00-conventions.md` › Tests) :
+
+```text
+src/components/NomComposant/
+├── NomComposant.tsx
+├── NomComposant.page.tsx   # Page Object : rendu + requêtes DOM + actions
+└── NomComposant.test.tsx   # Assertions seulement, n'importe pas @testing-library/react
+```
+
+Une page étend `ComponentPage` (`src/test-utils/ComponentPage.tsx`), qui apporte :
+
+- `withLabels(labels)` : rend le composant sous `DesignSystemLabelsProvider` ;
+- `mount(ui)` (protégé) : le rendu, appelé par le `render()` de la page ;
+- `root()` : premier élément rendu (un overlay rendu dans un portail passe par ses propres getters) ; `icon()` : premier `svg`.
+
+```tsx
+// NomComposant.page.tsx
+export class NomComposantPage extends ComponentPage {
+  onPress = vi.fn()
+  private props: Props
+
+  constructor(props: Partial<Props> = {}) {
+    super()
+    this.props = { variant: 'default', ...props }
+  }
+
+  render() {
+    this.mount(<NomComposant {...this.props} onPress={this.onPress} />)
+    return this
+  }
+
+  button() {
+    return screen.getByRole('button')
+  }
+
+  press() {
+    fireEvent.click(this.button())
+    return this
+  }
+}
+```
 
 ```tsx
 // NomComposant.test.tsx
-import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
-
 describe('NomComposant', () => {
   it('sets data-slot', () => {
-    const { container } = render(<NomComposant />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'nom-composant')
+    expect(new NomComposantPage().render().root()).toHaveAttribute('data-slot', 'nom-composant')
   })
 
-  it('forwards className', () => {
-    const { container } = render(<NomComposant className="custom" />)
-    expect(container.firstChild).toHaveClass('custom')
-  })
-
-  it('renders children', () => {
-    const { getByText } = render(<NomComposant>Contenu</NomComposant>)
-    expect(getByText('Contenu')).toBeInTheDocument()
+  it('calls onPress when pressed', () => {
+    const page = new NomComposantPage().render().press()
+    expect(page.onPress).toHaveBeenCalledOnce()
   })
 })
 ```
+
+- Famille de primitives testées dans un même fichier (Pagination, Breadcrumb) : la page expose `render(ui)` et chaque test rend la partie qu'il vérifie (`Pagination/Pagination.page.tsx`).
+- Ne jamais nommer un champ de page comme une méthode d'une sous-classe : un champ `private` TypeScript reste une propriété d'instance au runtime et masque la méthode. `ComponentPage` utilise des champs `#privés`.
+- `tsconfig.build.json` exclut `*.page.tsx` et `src/test-utils` : ils ne partent pas dans `dist/`.
+- Setup global dans `tests/setup.ts` (déjà configuré).
 
 Tester : présence du `data-slot`, forwarding de `className`, rendu des enfants, chaque variant CVA.
 
