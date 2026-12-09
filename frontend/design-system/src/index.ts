@@ -192,10 +192,13 @@ export * from './components/Grid/GridItemVariants'
 // Providers
 export * from './providers/ThemeProvider/ThemeProvider'
 export * from './providers/ThemeProvider/ThemeConfigContext'
+export * from './providers/DesignSystemLabelsProvider/DesignSystemLabelsProvider'
+export * from './providers/DesignSystemLabelsProvider/DesignSystemLabelsContext'
 
 // Hooks
 export * from './hooks/use-mobile'
 export * from './hooks/use-theme-config'
+export * from './hooks/use-design-system-labels'
 
 // Utils
 export * from './utils/cn'
