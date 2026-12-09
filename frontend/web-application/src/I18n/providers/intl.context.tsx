@@ -2,6 +2,7 @@ import { useLocalStorage } from '@Common/hooks/useLocalstorage'
 import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, SUPPORTED_LOCALES, type SupportedLocale } from '../intl.config'
 import { IntlProvider as ReactIntlProvider } from 'react-intl'
 import { getDictionary } from './intl.helper'
+import { TranslatedDesignSystemLabels } from './TranslatedDesignSystemLabels'
 import { use } from 'react'
 import { reactQueryClient } from '@Config/reactQueryClient'
 import { createContextWithWrite } from '@repo/design-system'
@@ -47,7 +48,7 @@ const IntlStateProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <ReactIntlProvider locale={locale} messages={localeMessages} defaultLocale={DEFAULT_LOCALE}>
-      {children}
+      <TranslatedDesignSystemLabels>{children}</TranslatedDesignSystemLabels>
     </ReactIntlProvider>
   )
 }
