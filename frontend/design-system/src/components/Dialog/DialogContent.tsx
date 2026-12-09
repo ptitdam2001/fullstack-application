@@ -3,14 +3,26 @@ import { Dialog as AriaDialog, Modal, ModalOverlay, Button } from 'react-aria-co
 import { XIcon } from 'lucide-react'
 
 import { cn } from '../../utils/cn'
+import { useDesignSystemLabels } from '../../hooks/use-design-system-labels'
 
 type DialogContentProps = React.ComponentProps<typeof AriaDialog> & {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Screen-reader label of the close button; defaults to the `close` label of `DesignSystemLabelsProvider`. */
+  closeLabel?: string
 }
 
-function DialogContent({ className, children, open, defaultOpen, onOpenChange, ...props }: DialogContentProps) {
+function DialogContent({
+  className,
+  children,
+  open,
+  defaultOpen,
+  onOpenChange,
+  closeLabel,
+  ...props
+}: DialogContentProps) {
+  const labels = useDesignSystemLabels()
   // Controlled without a <Dialog> wrapper: a DialogTrigger without a pressable child makes react-aria warn.
   const controlledProps =
     open !== undefined || defaultOpen !== undefined || onOpenChange !== undefined
@@ -38,7 +50,7 @@ function DialogContent({ className, children, open, defaultOpen, onOpenChange, .
                 className="ring-offset-background focus:ring-ring data-[entering]:bg-accent data-[entering]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
               >
                 <XIcon />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{closeLabel ?? labels.close}</span>
               </Button>
             </>
           )}

@@ -4,9 +4,16 @@ import { PanelLeftIcon } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { Button } from '../Button/Button'
 import { useSidebar } from './SidebarContext'
+import { useDesignSystemLabels } from '../../hooks/use-design-system-labels'
 
-function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+type SidebarTriggerProps = React.ComponentProps<typeof Button> & {
+  /** Screen-reader label; defaults to the `toggleSidebar` label of `DesignSystemLabelsProvider`. */
+  toggleLabel?: string
+}
+
+function SidebarTrigger({ className, onClick, toggleLabel, ...props }: SidebarTriggerProps) {
   const { toggleSidebar } = useSidebar()
+  const labels = useDesignSystemLabels()
 
   return (
     <Button
@@ -22,7 +29,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{toggleLabel ?? labels.toggleSidebar}</span>
     </Button>
   )
 }

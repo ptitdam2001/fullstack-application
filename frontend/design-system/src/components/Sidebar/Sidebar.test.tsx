@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { Sidebar } from './Sidebar'
 import { SidebarProvider } from './SidebarProvider'
 import { SidebarTrigger } from './SidebarTrigger'
+import { DesignSystemLabelsProvider } from '../../providers/DesignSystemLabelsProvider/DesignSystemLabelsProvider'
 
 const renderMobileSidebar = () =>
   render(
@@ -47,5 +48,29 @@ describe('Sidebar on mobile', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     renderMobileSidebar()
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('PressResponder'))
+  })
+})
+
+describe('SidebarTrigger label', () => {
+  it('uses the toggleSidebar label of DesignSystemLabelsProvider', () => {
+    render(
+      <DesignSystemLabelsProvider labels={{ toggleSidebar: 'Afficher ou masquer le menu' }}>
+        <SidebarProvider>
+          <SidebarTrigger />
+        </SidebarProvider>
+      </DesignSystemLabelsProvider>
+    )
+    expect(screen.getByRole('button', { name: 'Afficher ou masquer le menu' })).toBeInTheDocument()
+  })
+
+  it('prefers toggleLabel over the provider label', () => {
+    render(
+      <DesignSystemLabelsProvider labels={{ toggleSidebar: 'Afficher ou masquer le menu' }}>
+        <SidebarProvider>
+          <SidebarTrigger toggleLabel="Menu" />
+        </SidebarProvider>
+      </DesignSystemLabelsProvider>
+    )
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument()
   })
 })
