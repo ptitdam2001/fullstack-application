@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import { DesignSystemLabelsProvider } from '../../providers/DesignSystemLabelsProvider/DesignSystemLabelsProvider'
 import { Breadcrumb } from './Breadcrumb'
 import { BreadcrumbList } from './BreadcrumbList'
 import { BreadcrumbItem } from './BreadcrumbItem'
@@ -118,6 +119,34 @@ describe('BreadcrumbSeparator', () => {
   it('has role="presentation"', () => {
     const { container } = render(<BreadcrumbSeparator />)
     expect(container.firstChild).toHaveAttribute('role', 'presentation')
+  })
+
+  it('exposes its label to screen readers: no aria-hidden on it or its ancestors', () => {
+    render(<BreadcrumbEllipsis />)
+    expect(screen.getByText('More').closest('[aria-hidden="true"]')).toBeNull()
+  })
+
+  it('hides its icon from screen readers', () => {
+    const { container } = render(<BreadcrumbEllipsis />)
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('uses the more label of DesignSystemLabelsProvider', () => {
+    render(
+      <DesignSystemLabelsProvider labels={{ more: 'Plus' }}>
+        <BreadcrumbEllipsis />
+      </DesignSystemLabelsProvider>
+    )
+    expect(screen.getByText('Plus')).toBeInTheDocument()
+  })
+
+  it('prefers the label prop over the provider label', () => {
+    render(
+      <DesignSystemLabelsProvider labels={{ more: 'Plus' }}>
+        <BreadcrumbEllipsis label="Pages masquées" />
+      </DesignSystemLabelsProvider>
+    )
+    expect(screen.getByText('Pages masquées')).toBeInTheDocument()
   })
 
   it('renders custom children', () => {
