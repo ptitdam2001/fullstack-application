@@ -217,35 +217,65 @@ export const Interaction: Story = {
 
 ---
 
-## Étape 5 — Tests unitaires (co-localisés)
+## Étape 5 — Tests unitaires (co-localisés, Page Object)
 
-Fichier : `src/components/NomComposant/NomComposant.test.tsx`
+Fichiers : `src/components/NomComposant/NomComposant.page.tsx` + `NomComposant.test.tsx`.
+
+Règle (`specifications/00-conventions.md` › Tests) : le `.test.tsx` n'importe pas `@testing-library/react`. Tout accès au DOM (rendu, requêtes, interactions) passe par une page qui étend `ComponentPage` (`src/test-utils/ComponentPage.tsx`) ; les assertions restent dans le test. Pattern complet et pièges : `frontend/design-system/CLAUDE.md` › Tests unitaires. Références : `Dialog/DialogContent.page.tsx`, `Pagination/Pagination.page.tsx`.
 
 ```tsx
-import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+// NomComposant.page.tsx
+import { fireEvent, screen } from '@testing-library/react'
+import { vi } from 'vitest'
+import { ComponentPage } from '../../test-utils/ComponentPage'
 import { NomComposant } from './NomComposant'
+
+export class NomComposantPage extends ComponentPage {
+  onPress = vi.fn()
+  private props: Partial<React.ComponentProps<typeof NomComposant>>
+
+  constructor(props: Partial<React.ComponentProps<typeof NomComposant>> = {}) {
+    super()
+    this.props = props
+  }
+
+  render() {
+    this.mount(<NomComposant {...this.props} onPress={this.onPress} />)
+    return this
+  }
+
+  button() {
+    return screen.getByRole('button')
+  }
+
+  press() {
+    fireEvent.click(this.button())
+    return this
+  }
+}
+```
+
+```tsx
+// NomComposant.test.tsx
+import { describe, it, expect } from 'vitest'
+import { NomComposantPage } from './NomComposant.page'
 
 describe('NomComposant', () => {
   it('sets data-slot', () => {
-    const { container } = render(<NomComposant />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'nom-composant')
+    expect(new NomComposantPage().render().root()).toHaveAttribute('data-slot', 'nom-composant')
   })
 
   it('forwards className', () => {
-    const { container } = render(<NomComposant className="custom" />)
-    expect(container.firstChild).toHaveClass('custom')
+    expect(new NomComposantPage({ className: 'custom' }).render().root()).toHaveClass('custom')
   })
 
-  it('renders children', () => {
-    const { getByText } = render(<NomComposant>Contenu</NomComposant>)
-    expect(getByText('Contenu')).toBeInTheDocument()
-  })
-
-  // Tester chaque variant CVA
   it('applies destructive variant', () => {
-    const { container } = render(<NomComposant variant="destructive" />)
-    expect(container.firstChild).toHaveClass('bg-destructive')
+    expect(new NomComposantPage({ variant: 'destructive' }).render().root()).toHaveClass('bg-destructive')
+  })
+
+  it('calls onPress when pressed', () => {
+    const page = new NomComposantPage().render().press()
+    expect(page.onPress).toHaveBeenCalledOnce()
   })
 })
 ```
