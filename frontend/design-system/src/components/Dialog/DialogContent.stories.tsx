@@ -3,6 +3,7 @@ import { expect, userEvent, within } from 'storybook/test'
 import { useState } from 'react'
 
 import { Button } from '../Button/Button'
+import { DesignSystemLabelsProvider } from '../../providers/DesignSystemLabelsProvider/DesignSystemLabelsProvider'
 import { DialogContent } from './DialogContent'
 import { DialogDescription } from './DialogDescription'
 import { DialogFooter } from './DialogFooter'
@@ -61,5 +62,28 @@ export const ControlledWithoutTrigger: Story = {
     await expect(within(document.body).getByRole('dialog')).toBeVisible()
     await userEvent.keyboard('{Escape}')
     await expect(within(document.body).queryByRole('dialog')).not.toBeInTheDocument()
+  },
+}
+
+/**
+ * The close button takes its screen-reader label from `DesignSystemLabelsProvider`:
+ * the web application provides it once, translated, at its root.
+ */
+export const TranslatedCloseLabel: Story = {
+  render: () => (
+    <DesignSystemLabelsProvider labels={{ close: 'Fermer' }}>
+      <DialogContent defaultOpen>
+        <DialogHeader>
+          <DialogTitle>Supprimer la zone</DialogTitle>
+        </DialogHeader>
+      </DialogContent>
+    </DesignSystemLabelsProvider>
+  ),
+  play: async () => {
+    const body = within(document.body)
+    await expect(await body.findByRole('dialog', { name: 'Supprimer la zone' })).toBeVisible()
+
+    await userEvent.click(body.getByRole('button', { name: 'Fermer' }))
+    await expect(body.queryByRole('dialog')).not.toBeInTheDocument()
   },
 }
