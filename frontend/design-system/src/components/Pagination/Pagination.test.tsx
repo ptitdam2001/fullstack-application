@@ -1,6 +1,4 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { DesignSystemLabelsProvider } from '../../providers/DesignSystemLabelsProvider/DesignSystemLabelsProvider'
 import { Pagination } from './Pagination'
 import { PaginationContent } from './PaginationContent'
 import { PaginationItem } from './PaginationItem'
@@ -8,33 +6,34 @@ import { PaginationLink } from './PaginationLink'
 import { PaginationPrevious } from './PaginationPrevious'
 import { PaginationNext } from './PaginationNext'
 import { PaginationEllipsis } from './PaginationEllipsis'
+import { PaginationPage } from './Pagination.page'
 
 // ─── Pagination ───────────────────────────────────────────────────────────────
 
 describe('Pagination', () => {
   it('sets data-slot="pagination"', () => {
-    const { container } = render(<Pagination />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'pagination')
+    const page = new PaginationPage().render(<Pagination />)
+    expect(page.root()).toHaveAttribute('data-slot', 'pagination')
   })
 
   it('renders a <nav> element', () => {
-    const { container } = render(<Pagination />)
-    expect(container.firstChild?.nodeName).toBe('NAV')
+    const page = new PaginationPage().render(<Pagination />)
+    expect(page.root()?.nodeName).toBe('NAV')
   })
 
   it('has role="navigation"', () => {
-    const { container } = render(<Pagination />)
-    expect(container.firstChild).toHaveAttribute('role', 'navigation')
+    const page = new PaginationPage().render(<Pagination />)
+    expect(page.root()).toHaveAttribute('role', 'navigation')
   })
 
   it('has aria-label="pagination"', () => {
-    const { container } = render(<Pagination />)
-    expect(container.firstChild).toHaveAttribute('aria-label', 'pagination')
+    const page = new PaginationPage().render(<Pagination />)
+    expect(page.root()).toHaveAttribute('aria-label', 'pagination')
   })
 
   it('forwards className', () => {
-    const { container } = render(<Pagination className="custom" />)
-    expect(container.firstChild).toHaveClass('custom')
+    const page = new PaginationPage().render(<Pagination className="custom" />)
+    expect(page.root()).toHaveClass('custom')
   })
 })
 
@@ -42,13 +41,13 @@ describe('Pagination', () => {
 
 describe('PaginationContent', () => {
   it('sets data-slot="pagination-content"', () => {
-    const { container } = render(<PaginationContent />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'pagination-content')
+    const page = new PaginationPage().render(<PaginationContent />)
+    expect(page.root()).toHaveAttribute('data-slot', 'pagination-content')
   })
 
   it('renders a <ul> element', () => {
-    const { container } = render(<PaginationContent />)
-    expect(container.firstChild?.nodeName).toBe('UL')
+    const page = new PaginationPage().render(<PaginationContent />)
+    expect(page.root()?.nodeName).toBe('UL')
   })
 })
 
@@ -56,8 +55,8 @@ describe('PaginationContent', () => {
 
 describe('PaginationItem', () => {
   it('renders a <li> element', () => {
-    const { container } = render(<PaginationItem />)
-    expect(container.firstChild?.nodeName).toBe('LI')
+    const page = new PaginationPage().render(<PaginationItem />)
+    expect(page.root()?.nodeName).toBe('LI')
   })
 })
 
@@ -65,33 +64,33 @@ describe('PaginationItem', () => {
 
 describe('PaginationLink', () => {
   it('sets data-slot="pagination-link"', () => {
-    const { container } = render(<PaginationLink href="#" />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'pagination-link')
+    const page = new PaginationPage().render(<PaginationLink href="#" />)
+    expect(page.root()).toHaveAttribute('data-slot', 'pagination-link')
   })
 
   it('renders an <a> element', () => {
-    const { container } = render(<PaginationLink href="#" />)
-    expect(container.firstChild?.nodeName).toBe('A')
+    const page = new PaginationPage().render(<PaginationLink href="#" />)
+    expect(page.root()?.nodeName).toBe('A')
   })
 
   it('sets aria-current="page" when active', () => {
-    const { container } = render(<PaginationLink href="#" isActive />)
-    expect(container.firstChild).toHaveAttribute('aria-current', 'page')
+    const page = new PaginationPage().render(<PaginationLink href="#" isActive />)
+    expect(page.root()).toHaveAttribute('aria-current', 'page')
   })
 
   it('does not set aria-current when inactive', () => {
-    const { container } = render(<PaginationLink href="#" />)
-    expect(container.firstChild).not.toHaveAttribute('aria-current')
+    const page = new PaginationPage().render(<PaginationLink href="#" />)
+    expect(page.root()).not.toHaveAttribute('aria-current')
   })
 
   it('sets data-active when isActive', () => {
-    const { container } = render(<PaginationLink href="#" isActive />)
-    expect(container.firstChild).toHaveAttribute('data-active', 'true')
+    const page = new PaginationPage().render(<PaginationLink href="#" isActive />)
+    expect(page.root()).toHaveAttribute('data-active', 'true')
   })
 
   it('forwards className', () => {
-    const { container } = render(<PaginationLink href="#" className="custom" />)
-    expect(container.firstChild).toHaveClass('custom')
+    const page = new PaginationPage().render(<PaginationLink href="#" className="custom" />)
+    expect(page.root()).toHaveClass('custom')
   })
 })
 
@@ -99,13 +98,13 @@ describe('PaginationLink', () => {
 
 describe('PaginationPrevious', () => {
   it('sets data-slot="pagination-previous"', () => {
-    const { container } = render(<PaginationPrevious href="#" />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'pagination-previous')
+    const page = new PaginationPage().render(<PaginationPrevious href="#" />)
+    expect(page.root()).toHaveAttribute('data-slot', 'pagination-previous')
   })
 
   it('has aria-label', () => {
-    const { container } = render(<PaginationPrevious href="#" />)
-    expect(container.firstChild).toHaveAttribute('aria-label', 'Go to previous page')
+    const page = new PaginationPage().render(<PaginationPrevious href="#" />)
+    expect(page.root()).toHaveAttribute('aria-label', 'Go to previous page')
   })
 })
 
@@ -113,13 +112,13 @@ describe('PaginationPrevious', () => {
 
 describe('PaginationNext', () => {
   it('sets data-slot="pagination-next"', () => {
-    const { container } = render(<PaginationNext href="#" />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'pagination-next')
+    const page = new PaginationPage().render(<PaginationNext href="#" />)
+    expect(page.root()).toHaveAttribute('data-slot', 'pagination-next')
   })
 
   it('has aria-label', () => {
-    const { container } = render(<PaginationNext href="#" />)
-    expect(container.firstChild).toHaveAttribute('aria-label', 'Go to next page')
+    const page = new PaginationPage().render(<PaginationNext href="#" />)
+    expect(page.root()).toHaveAttribute('aria-label', 'Go to next page')
   })
 })
 
@@ -127,41 +126,35 @@ describe('PaginationNext', () => {
 
 describe('PaginationEllipsis', () => {
   it('sets data-slot="pagination-ellipsis"', () => {
-    const { container } = render(<PaginationEllipsis />)
-    expect(container.firstChild).toHaveAttribute('data-slot', 'pagination-ellipsis')
+    const page = new PaginationPage().render(<PaginationEllipsis />)
+    expect(page.root()).toHaveAttribute('data-slot', 'pagination-ellipsis')
   })
 
   it('has role="presentation"', () => {
-    const { container } = render(<PaginationEllipsis />)
-    expect(container.firstChild).toHaveAttribute('role', 'presentation')
+    const page = new PaginationPage().render(<PaginationEllipsis />)
+    expect(page.root()).toHaveAttribute('role', 'presentation')
   })
 
   it('exposes its label to screen readers: no aria-hidden on it or its ancestors', () => {
-    render(<PaginationEllipsis />)
-    expect(screen.getByText('More pages').closest('[aria-hidden="true"]')).toBeNull()
+    const page = new PaginationPage().render(<PaginationEllipsis />)
+    expect(page.text('More pages').closest('[aria-hidden="true"]')).toBeNull()
   })
 
   it('hides its icon from screen readers', () => {
-    const { container } = render(<PaginationEllipsis />)
-    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    const page = new PaginationPage().render(<PaginationEllipsis />)
+    expect(page.icon()).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('uses the morePages label of DesignSystemLabelsProvider', () => {
-    render(
-      <DesignSystemLabelsProvider labels={{ morePages: 'Plus' }}>
-        <PaginationEllipsis />
-      </DesignSystemLabelsProvider>
-    )
-    expect(screen.getByText('Plus')).toBeInTheDocument()
+    const page = new PaginationPage().withLabels({ morePages: 'Autres pages' }).render(<PaginationEllipsis />)
+    expect(page.root()).toHaveTextContent('Autres pages')
   })
 
   it('prefers the label prop over the provider label', () => {
-    render(
-      <DesignSystemLabelsProvider labels={{ morePages: 'Plus' }}>
-        <PaginationEllipsis label="Pages masquées" />
-      </DesignSystemLabelsProvider>
-    )
-    expect(screen.getByText('Pages masquées')).toBeInTheDocument()
+    const page = new PaginationPage()
+      .withLabels({ morePages: 'Autres pages' })
+      .render(<PaginationEllipsis label="Pages masquées" />)
+    expect(page.root()).toHaveTextContent('Pages masquées')
   })
 })
 
@@ -169,7 +162,7 @@ describe('PaginationEllipsis', () => {
 
 describe('Pagination (composed)', () => {
   it('renders full pagination structure', () => {
-    const { container } = render(
+    const page = new PaginationPage().render(
       <Pagination>
         <PaginationContent>
           <PaginationItem>
@@ -189,7 +182,7 @@ describe('Pagination (composed)', () => {
         </PaginationContent>
       </Pagination>
     )
-    expect(container.querySelector('[data-slot="pagination"]')).toBeInTheDocument()
-    expect(container.querySelector('[aria-current="page"]')).toBeInTheDocument()
+    expect(page.root()).toHaveAttribute('data-slot', 'pagination')
+    expect(page.currentPageLink()).toHaveTextContent('1')
   })
 })
