@@ -1,58 +1,34 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
-import { SheetContent } from './SheetContent'
-import { SheetTitle } from './SheetTitle'
-import { DesignSystemLabelsProvider } from '../../providers/DesignSystemLabelsProvider/DesignSystemLabelsProvider'
+import { describe, it, expect } from 'vitest'
+import { SheetContentPage } from './SheetContent.page'
 
 describe('SheetContent (controlled, no Sheet/DialogTrigger wrapper)', () => {
   it('renders content when open is true', () => {
-    render(
-      <SheetContent open onOpenChange={vi.fn()}>
-        <SheetTitle>Edit team</SheetTitle>
-      </SheetContent>
-    )
-    expect(screen.getByText('Edit team')).toBeInTheDocument()
+    const page = new SheetContentPage().render()
+    expect(page.title()).toBeInTheDocument()
   })
 
   it('does not render content when open is false', () => {
-    render(
-      <SheetContent open={false} onOpenChange={vi.fn()}>
-        <SheetTitle>Edit team</SheetTitle>
-      </SheetContent>
-    )
-    expect(screen.queryByText('Edit team')).not.toBeInTheDocument()
+    const page = new SheetContentPage({ open: false }).render()
+    expect(page.title()).not.toBeInTheDocument()
   })
 
   it('calls onOpenChange(false) when the built-in close button is pressed', () => {
-    const onOpenChange = vi.fn()
-    render(
-      <SheetContent open onOpenChange={onOpenChange}>
-        <SheetTitle>Edit team</SheetTitle>
-      </SheetContent>
-    )
-    fireEvent.click(screen.getByRole('button', { name: /close/i }))
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+    const page = new SheetContentPage().render().pressClose()
+    expect(page.onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('names the close button "Close" outside a DesignSystemLabelsProvider', () => {
+    const page = new SheetContentPage().render()
+    expect(page.closeButton()).toHaveAccessibleName('Close')
   })
 
   it('names the close button with the close label of DesignSystemLabelsProvider', () => {
-    render(
-      <DesignSystemLabelsProvider labels={{ close: 'Fermer' }}>
-        <SheetContent open onOpenChange={vi.fn()}>
-          <SheetTitle>Edit team</SheetTitle>
-        </SheetContent>
-      </DesignSystemLabelsProvider>
-    )
-    expect(screen.getByRole('button', { name: 'Fermer' })).toBeInTheDocument()
+    const page = new SheetContentPage().withLabels({ close: 'Fermer' }).render()
+    expect(page.closeButton()).toHaveAccessibleName('Fermer')
   })
 
   it('names the close button with closeLabel over the provider label', () => {
-    render(
-      <DesignSystemLabelsProvider labels={{ close: 'Fermer' }}>
-        <SheetContent open onOpenChange={vi.fn()} closeLabel="Fermer la fenêtre">
-          <SheetTitle>Edit team</SheetTitle>
-        </SheetContent>
-      </DesignSystemLabelsProvider>
-    )
-    expect(screen.getByRole('button', { name: 'Fermer la fenêtre' })).toBeInTheDocument()
+    const page = new SheetContentPage({ closeLabel: 'Fermer la fenêtre' }).withLabels({ close: 'Fermer' }).render()
+    expect(page.closeButton()).toHaveAccessibleName('Fermer la fenêtre')
   })
 })
