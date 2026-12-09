@@ -14,7 +14,10 @@
     "close": "Fermer",
     "confirm": "Confirmer",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "a11y.toggleSidebar": "Afficher ou masquer le menu",
+    "a11y.morePages": "Autres pages",
+    "a11y.more": "Plus"
   },
   "auth": {
     "signin": "Se connecter",
