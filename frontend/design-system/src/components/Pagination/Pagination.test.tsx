@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import { DesignSystemLabelsProvider } from '../../providers/DesignSystemLabelsProvider/DesignSystemLabelsProvider'
 import { Pagination } from './Pagination'
 import { PaginationContent } from './PaginationContent'
 import { PaginationItem } from './PaginationItem'
@@ -133,6 +134,34 @@ describe('PaginationEllipsis', () => {
   it('has role="presentation"', () => {
     const { container } = render(<PaginationEllipsis />)
     expect(container.firstChild).toHaveAttribute('role', 'presentation')
+  })
+
+  it('exposes its label to screen readers: no aria-hidden on it or its ancestors', () => {
+    render(<PaginationEllipsis />)
+    expect(screen.getByText('More pages').closest('[aria-hidden="true"]')).toBeNull()
+  })
+
+  it('hides its icon from screen readers', () => {
+    const { container } = render(<PaginationEllipsis />)
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('uses the morePages label of DesignSystemLabelsProvider', () => {
+    render(
+      <DesignSystemLabelsProvider labels={{ morePages: 'Plus' }}>
+        <PaginationEllipsis />
+      </DesignSystemLabelsProvider>
+    )
+    expect(screen.getByText('Plus')).toBeInTheDocument()
+  })
+
+  it('prefers the label prop over the provider label', () => {
+    render(
+      <DesignSystemLabelsProvider labels={{ morePages: 'Plus' }}>
+        <PaginationEllipsis label="Pages masquées" />
+      </DesignSystemLabelsProvider>
+    )
+    expect(screen.getByText('Pages masquées')).toBeInTheDocument()
   })
 })
 
